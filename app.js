@@ -286,6 +286,10 @@ function renderSettings() {
   const s = state.settings;
   document.getElementById('setClinicName').value = s.clinic_name || '';
   document.getElementById('setHandle').value = s.handle || '';
+  document.getElementById('setDoctorName').value = s.doctor_name || '';
+  document.getElementById('setDoctorSpecialty').value = s.doctor_specialty || '';
+  document.getElementById('setDoctorMission').value = s.doctor_mission || '';
+  document.getElementById('setVoice').value = s.voice || 'ar-EG-SalmaNeural';
   document.getElementById('setTone').value = s.tone || 'عربية فصحى مبسطة وودودة';
   document.getElementById('setColor').value = s.brand_color || '#0D6E6E';
   document.getElementById('setCta').value = s.cta || '';
@@ -572,6 +576,10 @@ function bindEvents() {
       ...state.settings,
       clinic_name: document.getElementById('setClinicName').value.trim(),
       handle: document.getElementById('setHandle').value.trim(),
+      doctor_name: document.getElementById('setDoctorName').value.trim(),
+      doctor_specialty: document.getElementById('setDoctorSpecialty').value.trim(),
+      doctor_mission: document.getElementById('setDoctorMission').value.trim(),
+      voice: document.getElementById('setVoice').value,
       tone: document.getElementById('setTone').value,
       brand_color: document.getElementById('setColor').value,
       cta: document.getElementById('setCta').value.trim(),

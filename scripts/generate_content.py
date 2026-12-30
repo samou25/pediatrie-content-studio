@@ -361,6 +361,7 @@ def main():
     media_rel_path = ""
 
     if media_type == "video":
+        from render_reel_v45 import render_v45_reel
         cover_path = str(MEDIA_IMG_DIR / f"{post_id}-cover.png")
         render_post_card(
             output_path=cover_path,
@@ -374,8 +375,15 @@ def main():
             size=(1080, 1920),
         )
         video_path = str(MEDIA_VID_DIR / f"{post_id}.mp4")
-        speech = f"{draft['title']}. " + " ".join(draft["bullets"][:3]) + ". المحتوى تثقيفي ولا يغني عن استشارة طبيب الأطفال."
-        if build_short_reel(cover_path, speech, video_path):
+        qa_dir = os.environ.get("V45_QA_DIR", "") or None
+        if render_v45_reel(
+            title=draft["title"],
+            bullets=draft["bullets"],
+            category=draft.get("category", "طب الأطفال"),
+            settings=settings,
+            out_mp4=video_path,
+            qa_dir=qa_dir,
+        ):
             media_rel_path = f"media/videos/{post_id}.mp4"
         else:
             media_type = "image"

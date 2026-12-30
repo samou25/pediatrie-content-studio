@@ -1,9 +1,13 @@
 {
   "clinic_name": "استوديو طب الأطفال",
+  "doctor_name": "د. طبيبة الأطفال",
+  "doctor_specialty": "طب الأطفال وحديثي الولادة",
+  "doctor_mission": "معلومات طبية موثوقة ومبسّطة لصحة طفلكِ كل يوم",
   "handle": "@dr.pediatrics",
+  "voice": "ar-EG-SalmaNeural",
   "tone": "عربية فصحى مبسطة وودودة",
   "brand_color": "#0D6E6E",
-  "cta": "احفظ هذا المنشور وشاركه مع أم قد تحتاجه اليوم 🤍",
+  "cta": "احفظي هذا الفيديو وشاركيه مع أم قد تحتاجه اليوم",
   "hashtags": "#طب_الأطفال #صحة_طفلك #أمومة #نصائح_طبية #تربية_صحية",
   "drive_folder_url": "https://drive.google.com/drive/folders/1A6EccOlCJSJkLVbmjzIWJ3OSaxqSVEas",
   "drive_folder_id": "1A6EccOlCJSJkLVbmjzIWJ3OSaxqSVEas"
