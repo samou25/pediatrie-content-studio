@@ -757,6 +757,58 @@ window.seekTo(0);
 </html>"""
 
 
+def _find_external_voice(explicit_path: Optional[str] = None) -> Optional[Path]:
+    if explicit_path:
+        p = Path(explicit_path)
+        if p.exists() and p.stat().st_size > 1000:
+            return p
+    audio_dir = ROOT / "assets" / "audio"
+    for ext in ("mp3", "wav", "m4a", "ogg"):
+        cand = audio_dir / f"voice_override.{ext}"
+        if cand.exists() and cand.stat().st_size > 1000:
+            return cand
+    return None
+
+
+def _extract_words_for_audio(voice_wav: Path, fallback_text: str, total_dur: float) -> List[Dict]:
+    """Use faster-whisper word timestamps when available; else proportional alignment over speech duration."""
+    try:
+        from faster_whisper import WhisperModel
+        raw_path = voice_wav.with_suffix(".raw16k")
+        subprocess.run([
+            "ffmpeg", "-v", "error", "-y", "-i", str(voice_wav),
+            "-ac", "1", "-ar", "16000", "-f", "f32le", str(raw_path)
+        ], check=True)
+        audio = np.fromfile(str(raw_path), dtype=np.float32)
+        if raw_path.exists():
+            raw_path.unlink()
+        model = WhisperModel("small", device="cpu", compute_type="int8")
+        segments, _ = model.transcribe(audio, word_timestamps=True, language="ar")
+        words = [
+            {"word": w.word.strip(), "start": round(w.start, 3), "end": round(w.end, 3)}
+            for s in segments for w in (s.words or []) if w.word.strip()
+        ]
+        if words:
+            print(f"[v4.5] Whisper extracted {len(words)} word timestamps")
+            return words
+    except Exception as exc:
+        print(f"[v4.5] Whisper unavailable ({exc}); using proportional alignment.")
+
+    tokens = [t.strip() for t in fallback_text.split() if t.strip()]
+    if not tokens:
+        return []
+    weights = [max(2, len(t)) for t in tokens]
+    total_w = float(sum(weights))
+    usable = max(1.0, total_dur - 0.35)
+    cursor = 0.15
+    aligned = []
+    for tok, w in zip(tokens, weights):
+        seg_d = usable * (w / total_w)
+        aligned.append({"word": tok, "start": round(cursor, 3), "end": round(cursor + seg_d, 3)})
+        cursor += seg_d
+    return aligned
+
+
 def render_v45_reel(
     title: str,
     bullets: List[str],
@@ -764,6 +816,7 @@ def render_v45_reel(
     settings: Dict,
     out_mp4: str,
     qa_dir: Optional[str] = None,
+    voice_file: Optional[str] = None,
 ) -> bool:
     """Build and render a full pédiatrie v4.5 animated Arabic Reel MP4."""
     from playwright.sync_api import sync_playwright
@@ -777,8 +830,9 @@ def render_v45_reel(
 
     preferred_voice = (settings.get("voice") or "ar-EG-SalmaNeural").strip()
     voices = [preferred_voice, "ar-EG-SalmaNeural", "ar-JO-SanaNeural", "ar-AE-FatimaNeural", "ar-SA-ZariyahNeural"]
-    # Deduplicate preserving order
     voices = list(dict.fromkeys(voices))
+
+    ext_voice = _find_external_voice(voice_file)
 
     with tempfile.TemporaryDirectory(prefix="pcs_v45_") as td:
         tdir = Path(td)
@@ -788,19 +842,32 @@ def render_v45_reel(
         master_m4a = tdir / "master.m4a"
         html_path = tdir / "comp.html"
 
-        used_voice, words = asyncio.run(_tts_with_words(full_speech, raw_mp3, voices, rate="+6%"))
-
-        subprocess.run([
-            "ffmpeg", "-v", "error", "-y", "-i", str(raw_mp3),
-            "-af", "highpass=f=80,acompressor=threshold=-18dB:ratio=2.3,alimiter=limit=0.95",
-            "-ac", "1", "-ar", str(SR), str(voice_wav)
-        ], check=True)
-
-        dur_str = subprocess.check_output([
-            "ffprobe", "-v", "error", "-show_entries", "format=duration",
-            "-of", "default=noprint_wrappers=1:nokey=1", str(voice_wav)
-        ]).decode().strip()
-        voice_dur = float(dur_str)
+        if ext_voice:
+            print(f"[v4.5] Using EXTERNAL voiceover: {ext_voice} (zero speed/pitch shift)")
+            used_voice = f"external:{ext_voice.name}"
+            subprocess.run([
+                "ffmpeg", "-v", "error", "-y", "-i", str(ext_voice),
+                "-af", "highpass=f=75,acompressor=threshold=-18dB:ratio=2.2,alimiter=limit=0.95",
+                "-ac", "1", "-ar", str(SR), str(voice_wav)
+            ], check=True)
+            dur_str = subprocess.check_output([
+                "ffprobe", "-v", "error", "-show_entries", "format=duration",
+                "-of", "default=noprint_wrappers=1:nokey=1", str(voice_wav)
+            ]).decode().strip()
+            voice_dur = float(dur_str)
+            words = _extract_words_for_audio(voice_wav, full_speech, voice_dur)
+        else:
+            used_voice, words = asyncio.run(_tts_with_words(full_speech, raw_mp3, voices, rate="+6%"))
+            subprocess.run([
+                "ffmpeg", "-v", "error", "-y", "-i", str(raw_mp3),
+                "-af", "highpass=f=80,acompressor=threshold=-18dB:ratio=2.3,alimiter=limit=0.95",
+                "-ac", "1", "-ar", str(SR), str(voice_wav)
+            ], check=True)
+            dur_str = subprocess.check_output([
+                "ffprobe", "-v", "error", "-show_entries", "format=duration",
+                "-of", "default=noprint_wrappers=1:nokey=1", str(voice_wav)
+            ]).decode().strip()
+            voice_dur = float(dur_str)
 
         with wave.open(str(voice_wav), "rb") as wf:
             raw_voice = np.frombuffer(wf.readframes(wf.getnframes()), dtype=np.int16).astype(np.float32) / 32768.0

@@ -24,6 +24,14 @@
    - `GEMINI_API_KEY` (من Google AI Studio)
    - `GROQ_API_KEY` (من Groq Cloud)
 
+## الصوت بالدارجة الجزائرية الحماسية (مجاني عبر Google Colab GPU)
+[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/samou25/pediatrie-content-studio/blob/main/colab/algerian_voice_studio.ipynb)
+
+1. افتح الدفتر المجاني أعلاه (`Runtime → Change runtime type → T4 GPU`).
+2. ارفع عينة نظيفة **(10–25 ثانية)** من صوت الطبيبة الحقيقي.
+3. اكتب النص بالدارجة الجزائرية الحماسية، وسيتم توليده بموديل **`Voice213/KasbahTTS-V0`**.
+4. حمّل الملف الناتج وضعه داخل المستودع في **`assets/audio/voice_override.mp3`** — فيستخدمه محرك **`pédiatrie v4.5`** تلقائياً بمزامنة الشفاه `15 Hz` والترجمة والمونتاج الكامل (بدون تغيير نبرة صوتك!).
+
 ## تعديل الجدول الزمني للمهام
 عدّل وقت التشغيل في ملف `.github/workflows/generate_content.yml` عند السطر:
 ```yaml

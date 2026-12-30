@@ -307,6 +307,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--task-id", default="", help="Optional specific task ID to run")
     parser.add_argument("--media-type", default="", choices=["", "auto", "image", "video", "text"], help="Override media type")
+    parser.add_argument("--voice-file", default="", help="Optional external voiceover file (e.g., from KasbahTTS/Colab)")
     args = parser.parse_args()
 
     settings = load_json(DATA_DIR / "settings.json", {})
@@ -383,6 +384,7 @@ def main():
             settings=settings,
             out_mp4=video_path,
             qa_dir=qa_dir,
+            voice_file=args.voice_file or None,
         ):
             media_rel_path = f"media/videos/{post_id}.mp4"
         else:
