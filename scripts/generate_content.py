@@ -259,14 +259,18 @@ def draft_with_groq(topic: str, task: Dict, settings: Dict) -> Optional[Dict]:
     return None
 
 
-async def _tts_edge(text: str, out_mp3: str, voice: str = "ar-DZ-IsmaelNeural") -> bool:
-    try:
-        import edge_tts
-        communicate = edge_tts.Communicate(text, voice=voice)
-        await communicate.save(out_mp3)
-        return os.path.exists(out_mp3) and os.path.getsize(out_mp3) > 1000
-    except Exception:
-        return False
+async def _tts_edge(text: str, out_mp3: str, voices=None) -> bool:
+    import edge_tts
+    for voice in (voices or ["ar-DZ-IsmaelNeural", "ar-SA-HamedNeural", "ar-EG-SalmaNeural"]):
+        try:
+            communicate = edge_tts.Communicate(text, voice=voice)
+            await communicate.save(out_mp3)
+            if os.path.exists(out_mp3) and os.path.getsize(out_mp3) > 1000:
+                print(f"Edge TTS succeeded with voice: {voice}")
+                return True
+        except Exception as exc:
+            print(f"Edge TTS failed with {voice}: {exc}")
+    return False
 
 
 def build_short_reel(cover_png: str, speech_text: str, out_mp4: str) -> bool:
@@ -274,6 +278,7 @@ def build_short_reel(cover_png: str, speech_text: str, out_mp4: str) -> bool:
     tmp_mp3 = out_mp4.replace(".mp4", ".mp3")
     ok = asyncio.run(_tts_edge(speech_text, tmp_mp3))
     if not ok:
+        print("TTS failed; falling back to image cover.")
         return False
     try:
         cmd = [
@@ -287,9 +292,10 @@ def build_short_reel(cover_png: str, speech_text: str, out_mp4: str) -> bool:
             "-movflags", "+faststart",
             out_mp4
         ]
-        subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
         return os.path.exists(out_mp4)
-    except Exception:
+    except Exception as exc:
+        print(f"FFmpeg reel encoding failed: {exc}")
         return False
     finally:
         if os.path.exists(tmp_mp3):
@@ -297,6 +303,12 @@ def build_short_reel(cover_png: str, speech_text: str, out_mp4: str) -> bool:
 
 
 def main():
+    import argparse
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--task-id", default="", help="Optional specific task ID to run")
+    parser.add_argument("--media-type", default="", choices=["", "auto", "image", "video", "text"], help="Override media type")
+    args = parser.parse_args()
+
     settings = load_json(DATA_DIR / "settings.json", {})
     tasks = load_json(DATA_DIR / "tasks.json", [])
     posts = load_json(DATA_DIR / "posts.json", [])
@@ -306,14 +318,21 @@ def main():
         print("No enabled tasks found. Skipping generation.")
         return
 
-    # Rotate through enabled tasks deterministically by day-of-year.
-    day_idx = dt.date.today().toordinal()
-    task = enabled_tasks[day_idx % len(enabled_tasks)]
+    task = None
+    if args.task_id:
+        task = next((t for t in tasks if t.get("id") == args.task_id), None)
+    if not task and args.media_type in ("video", "image", "text"):
+        task = next((t for t in enabled_tasks if t.get("media_type") == args.media_type), None)
+    if not task:
+        # Rotate through enabled tasks deterministically by day-of-year.
+        day_idx = dt.date.today().toordinal()
+        task = enabled_tasks[day_idx % len(enabled_tasks)]
+
     print(f"Running task: {task.get('title')}")
 
     trends = fetch_trends(task.get("query", "طب الأطفال"))
     save_json(DATA_DIR / "trends.json", {
-        "updated_at": dt.datetime.utcnow().isoformat() + "Z",
+        "updated_at": dt.datetime.now(dt.timezone.utc).isoformat().replace("+00:00", "Z"),
         "items": trends
     })
 
@@ -333,11 +352,12 @@ def main():
         source_name = chosen_trend.get("source", "أخبار طبية")
         source_url = chosen_trend.get("url", "")
 
-    post_id = f"post-{dt.datetime.utcnow().strftime('%Y%m%d-%H%M%S')}"
+    post_id = f"post-{dt.datetime.now(dt.timezone.utc).strftime('%Y%m%d-%H%M%S')}"
     MEDIA_IMG_DIR.mkdir(parents=True, exist_ok=True)
     MEDIA_VID_DIR.mkdir(parents=True, exist_ok=True)
 
-    media_type = task.get("media_type", "image")
+    override_media = args.media_type if args.media_type in ("image", "video", "text") else ""
+    media_type = override_media or task.get("media_type", "image")
     media_rel_path = ""
 
     if media_type == "video":

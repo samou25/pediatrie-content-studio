@@ -5,6 +5,17 @@ on:
     # Runs daily at 08:00 UTC (09:00 Algeria time, CET)
     - cron: "0 8 * * *"
   workflow_dispatch:
+    inputs:
+      media_type:
+        description: "نوع المرفق (auto / image / video / text)"
+        required: false
+        default: "auto"
+        type: choice
+        options:
+          - auto
+          - image
+          - video
+          - text
 
 permissions:
   contents: write
@@ -33,7 +44,7 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-        run: python3 scripts/generate_content.py
+        run: python3 scripts/generate_content.py --media-type "${{ inputs.media_type || 'auto' }}"
 
       - name: Commit and push generated content
         run: |
