@@ -1,0 +1,27 @@
+{
+  "name": "استوديو طب الأطفال | محتوى طبي ذكي",
+  "short_name": "استوديو الأطفال",
+  "description": "منصة مجانية لجدولة أفكار وترندات طب الأطفال، توليد المنشورات والبطاقات البصرية والفيديوهات القصيرة، ومراجعتها قبل النشر اليدوي.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#F5F8F9",
+  "theme_color": "#0D6E6E",
+  "icons": [
+    {
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

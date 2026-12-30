@@ -1,0 +1,32 @@
+[
+  {
+    "id": "task-fever-daily",
+    "title": "ترندات وتثقيف سريع عن الحمى والأمراض الموسمية",
+    "query": "الحمى عند الرضع والأطفال أو نزلات البرد الموسمية",
+    "frequency": "daily",
+    "time": "09:00",
+    "media_type": "image",
+    "age_group": "الأطفال الصغار (1-5 سنوات)",
+    "enabled": true
+  },
+  {
+    "id": "task-nutrition-weekly",
+    "title": "التغذية السليمة وإدخال الطعام للرضّع",
+    "query": "التغذية التكميلية للرضيع وفيتامين د",
+    "frequency": "3x_week",
+    "time": "17:00",
+    "media_type": "image",
+    "age_group": "حديثي الولادة (0-12 شهراً)",
+    "enabled": true
+  },
+  {
+    "id": "task-reels-weekly",
+    "title": "ريلز قصير: أخطاء شائعة في التعامل مع الطفل",
+    "query": "نصائح سريعة لحديثي الولادة والنوم الآمن",
+    "frequency": "weekly",
+    "time": "20:00",
+    "media_type": "video",
+    "age_group": "جميع الأعمار",
+    "enabled": true
+  }
+]

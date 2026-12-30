@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0D6E6E" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>استوديو طب الأطفال | مكتبة المحتوى والجدولة</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v20M2 12h20" />
+          </svg>
+        </div>
+        <div>
+          <h1 id="headerClinicName">استوديو طب الأطفال</h1>
+          <p id="headerSubtitle" class="brand-sub">النشر اليدوي · مجدول وتلقائي مجاناً</p>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <button id="refreshBtn" class="icon-btn" title="تحديث البيانات" aria-label="تحديث البيانات">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+            <path d="M3 3v5h5" />
+            <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
+            <path d="M16 16h5v5" />
+          </svg>
+        </button>
+        <a id="driveQuickLink" href="https://drive.google.com/drive/folders/1A6EccOlCJSJkLVbmjzIWJ3OSaxqSVEas" target="_blank" rel="noopener" class="icon-btn drive-btn" title="مجلد Google Drive" aria-label="فتح مجلد Google Drive">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
+          </svg>
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Content Views -->
+    <main class="content">
+      <!-- HOME VIEW -->
+      <section id="view-home" class="view active" aria-label="الرئيسية">
+        <div class="hero-card">
+          <div class="hero-content">
+            <span class="hero-pill">جاهز للمراجعة اليومية</span>
+            <h2 id="heroGreeting">مرحباً دكتور، محتواك جاهز ومرتّب</h2>
+            <p>تجمع لك الجدولة مواضيع وترندات طب الأطفال، تصيغ المنشور وتجهّز المرفقات لتنسخها وتنشرها يدوياً بسهولة.</p>
+            <div class="hero-actions">
+              <button class="btn btn-light" data-go-tab="library">
+                <span>فتح مكتبة المنشورات</span>
+              </button>
+              <button class="btn btn-outline-light" id="triggerRunHomeBtn">
+                <span>تشغيل مهمة الآن</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <span class="stat-label">جاهز للمراجعة</span>
+            <strong id="statReady" class="stat-value text-coral">0</strong>
+            <span class="stat-foot">بانتظار نشرك اليدوي</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">مهام مجدولة</span>
+            <strong id="statTasks" class="stat-value text-teal">0</strong>
+            <span class="stat-foot">مفعّلة الآن</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">تم نشره</span>
+            <strong id="statPublished" class="stat-value">0</strong>
+            <span class="stat-foot">إجمالي المنشورات</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">ترندات مرصودة</span>
+            <strong id="statTrends" class="stat-value text-teal">0</strong>
+            <span class="stat-foot">أحدث البحث</span>
+          </div>
+        </div>
+
+        <div class="section-head">
+          <h3>آخر منشور جاهز</h3>
+          <button class="link-btn" data-go-tab="library">عرض الكل ←</button>
+        </div>
+        <div id="homeLatestPost"></div>
+
+        <div class="section-head">
+          <h3>ترندات وأفكار طب الأطفال</h3>
+          <span class="muted-small" id="trendsUpdatedAt"></span>
+        </div>
+        <div id="trendsList" class="trends-list"></div>
+      </section>
+
+      <!-- LIBRARY VIEW -->
+      <section id="view-library" class="view" aria-label="مكتبة المنشورات والمرفقات">
+        <div class="page-head">
+          <div>
+            <h2>مكتبة المنشورات والمرفقات</h2>
+            <p class="muted">كل منشور هنا معه نصه الجاهز للنسخ وصورته أو فيديوه للتحميل والنشر اليدوي.</p>
+          </div>
+        </div>
+
+        <div class="search-wrap">
+          <input id="librarySearch" type="search" placeholder="ابحث في العناوين أو المحتوى..." />
+        </div>
+
+        <div class="filter-pills" id="libraryFilters">
+          <button class="pill active" data-filter="all">الكل</button>
+          <button class="pill" data-filter="ready">جاهز للمراجعة</button>
+          <button class="pill" data-filter="approved">معتمد</button>
+          <button class="pill" data-filter="published">تم النشر</button>
+          <button class="pill" data-filter="image">صور</button>
+          <button class="pill" data-filter="video">فيديو</button>
+        </div>
+
+        <div id="postsList" class="posts-list"></div>
+      </section>
+
+      <!-- TASKS VIEW -->
+      <section id="view-tasks" class="view" aria-label="المهام المجدولة">
+        <div class="page-head row-between">
+          <div>
+            <h2>المهام المجدولة</h2>
+            <p class="muted">تعمل تلقائياً عبر GitHub Actions وتضيف النتائج للمكتبة.</p>
+          </div>
+          <button id="addTaskBtn" class="btn btn-primary btn-sm">+ مهمة جديدة</button>
+        </div>
+
+        <div class="sync-banner" id="tasksSyncBanner">
+          <div>
+            <strong>حفظ التغييرات على الجدولة:</strong>
+            <span>تُحفَظ تعديلاتك محلياً فوراً؛ ولإرسالها إلى GitHub يمكنك ربط رمز شخصي من الإعدادات أو تحميل ملف <code>tasks.json</code>.</span>
+          </div>
+          <div class="sync-banner-actions">
+            <button id="pushTasksBtn" class="btn btn-sm btn-primary">مزامنة مع GitHub</button>
+            <button id="downloadTasksBtn" class="btn btn-sm btn-secondary">تحميل tasks.json</button>
+          </div>
+        </div>
+
+        <div id="tasksList" class="tasks-list"></div>
+      </section>
+
+      <!-- SETTINGS VIEW -->
+      <section id="view-settings" class="view" aria-label="الإعدادات">
+        <div class="page-head">
+          <h2>الإعدادات المسبقة</h2>
+          <p class="muted">تُستخدم هذه الإعدادات عند صياغة كل منشور وتصميم كل بطاقة.</p>
+        </div>
+
+        <form id="settingsForm" class="card form-card">
+          <div class="form-group">
+            <label for="setClinicName">اسم العيادة / الصفحة</label>
+            <input id="setClinicName" type="text" required placeholder="مثال: عيادة د. أمين لطب الأطفال" />
+          </div>
+          <div class="form-group">
+            <label for="setHandle">المعرف على السوشيال ميديا</label>
+            <input id="setHandle" type="text" dir="ltr" placeholder="@dr.pediatrics" />
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="setTone">نبرة الكتابة</label>
+              <select id="setTone">
+                <option value="عربية فصحى مبسطة وودودة">فصحى مبسطة وودودة</option>
+                <option value="طبية احترافية ومختصرة">طبية احترافية ومختصرة</option>
+                <option value="دارجة جزائرية مهذبة ومبسطة">جزائرية مهذبة ومبسطة</option>
+                <option value="تشويقية وتثقيفية للوالدين">تشويقية وتثقيفية</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="setColor">اللون الرئيسي للبطاقات</label>
+              <input id="setColor" type="color" value="#0D6E6E" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="setCta">جملة الختام (CTA)</label>
+            <input id="setCta" type="text" placeholder="احفظ المنشور وشاركه مع أم قد تحتاجه" />
+          </div>
+          <div class="form-group">
+            <label for="setHashtags">الهاشتاغات الافتراضية</label>
+            <textarea id="setHashtags" rows="2" placeholder="#طب_الأطفال #صحة_طفلك #أمومة"></textarea>
+          </div>
+          <div class="form-group">
+            <label for="setDriveUrl">رابط مجلد Google Drive للمرفقات</label>
+            <input id="setDriveUrl" type="url" dir="ltr" placeholder="https://drive.google.com/drive/folders/..." />
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">حفظ الإعدادات</button>
+            <button type="button" id="pushSettingsBtn" class="btn btn-secondary">مزامنة مع GitHub</button>
+          </div>
+        </form>
+
+        <div class="card form-card">
+          <h3>الربط المباشر مع GitHub (اختياري)</h3>
+          <p class="muted-small">يُحفَظ الرمز <strong>على هاتفك فقط</strong> (داخل localStorage) ولا يغادر جهازك إلا للتواصل المباشر مع GitHub API لتشغيل المهام أو حفظ الإعدادات.</p>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="ghRepo">المستودع (owner/repo)</label>
+              <input id="ghRepo" type="text" dir="ltr" value="samou25/pediatrie-content-studio" />
+            </div>
+            <div class="form-group">
+              <label for="ghBranch">الفرع</label>
+              <input id="ghBranch" type="text" dir="ltr" value="main" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="ghToken">GitHub Personal Access Token</label>
+            <input id="ghToken" type="password" dir="ltr" placeholder="ghp_..." autocomplete="off" />
+          </div>
+          <div class="form-actions">
+            <button type="button" id="saveGhBtn" class="btn btn-primary">حفظ الربط محلياً</button>
+            <a href="https://github.com/samou25/pediatrie-content-studio/actions" target="_blank" rel="noopener" class="btn btn-secondary">فتح GitHub Actions</a>
+          </div>
+        </div>
+
+        <div class="card info-card">
+          <h3>تفعيل الذكاء الاصطناعي المجاني في الجدولة</h3>
+          <p class="muted-small">بدون أي مفتاح API، تعمل الجدولة تلقائياً وتجلب ترندات طبية حقيقية وتنشئ مسودات + بطاقات عربية احترافية. ولصياغة أذكى، أضف أحد المفاتيح المجانية التالية داخل <strong>GitHub → Settings → Secrets → Actions</strong>:</p>
+          <ul class="clean-list">
+            <li><code>GEMINI_API_KEY</code> — حصة مجانية يومية ممتازة من Google AI Studio.</li>
+            <li><code>GROQ_API_KEY</code> — بديل مجاني فائق السرعة.</li>
+          </ul>
+          <p class="muted-small notice-medical">تنبيه طبي: صُمم هذا التطبيق ليكون مساعداً تحريرياً؛ تُراجَع كل معلومة طبية من طرفك قبل النشر اليدوي.</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav" aria-label="التنقل الرئيسي">
+      <button class="nav-item active" data-tab="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+          <polyline points="9 22 9 12 15 12 15 22" />
+        </svg>
+        <span>الرئيسية</span>
+      </button>
+      <button class="nav-item" data-tab="library">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect width="18" height="18" x="3" y="3" rx="2" ry="2" />
+          <circle cx="9" cy="9" r="2" />
+          <path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21" />
+        </svg>
+        <span>المكتبة</span>
+      </button>
+      <button class="nav-item" data-tab="tasks">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+          <line x1="16" x2="16" y1="2" y2="6" />
+          <line x1="8" x2="8" y1="2" y2="6" />
+          <line x1="3" x2="21" y1="10" y2="10" />
+        </svg>
+        <span>المهام</span>
+      </button>
+      <button class="nav-item" data-tab="settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z" />
+        </svg>
+        <span>الإعدادات</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Add/Edit Task Modal -->
+  <div id="taskModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="taskModalTitle">
+    <div class="modal-backdrop" data-close-modal="taskModal"></div>
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3 id="taskModalTitle">مهمة مجدولة جديدة</h3>
+        <button class="icon-btn" data-close-modal="taskModal" aria-label="إغلاق">✕</button>
+      </div>
+      <form id="taskForm">
+        <input id="taskId" type="hidden" />
+        <div class="form-group">
+          <label for="taskTitle">اسم المهمة</label>
+          <input id="taskTitle" type="text" required placeholder="مثال: نصيحة سريعة عن حرارة الرضّع" />
+        </div>
+        <div class="form-group">
+          <label for="taskQuery">مجال البحث / الكلمات المفتاحية</label>
+          <input id="taskQuery" type="text" required placeholder="مثال: الحمى عند الرضع، التطعيمات، التغذية" />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="taskFrequency">التكرار</label>
+            <select id="taskFrequency">
+              <option value="daily">يومياً</option>
+              <option value="3x_week">3 مرات أسبوعياً</option>
+              <option value="weekly">أسبوعياً</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="taskTime">الوقت المفضل (توقيت الجزائر)</label>
+            <input id="taskTime" type="time" value="09:00" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="taskMedia">نوع المرفق</label>
+            <select id="taskMedia">
+              <option value="image">صورة إنفوجرافيك عربية</option>
+              <option value="video">فيديو ريلز قصير (صوت + بطاقة)</option>
+              <option value="text">نص فقط</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="taskAge">الفئة العمرية</label>
+            <select id="taskAge">
+              <option value="حديثي الولادة (0-12 شهراً)">حديثي الولادة (0-12 شهراً)</option>
+              <option value="الأطفال الصغار (1-5 سنوات)">الأطفال الصغار (1-5 سنوات)</option>
+              <option value="سن المدرسة (6-12 سنة)">سن المدرسة (6-12 سنة)</option>
+              <option value="جميع الأعمار">جميع الأعمار</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary">حفظ المهمة</button>
+          <button type="button" class="btn btn-secondary" data-close-modal="taskModal">إلغاء</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Media Lightbox Modal -->
+  <div id="mediaModal" class="modal hidden" role="dialog" aria-modal="true" aria-label="معاينة المرفق">
+    <div class="modal-backdrop" data-close-modal="mediaModal"></div>
+    <div class="modal-panel media-panel">
+      <div class="modal-head">
+        <h3 id="mediaModalTitle">معاينة المرفق</h3>
+        <button class="icon-btn" data-close-modal="mediaModal" aria-label="إغلاق">✕</button>
+      </div>
+      <div id="mediaModalBody" class="media-modal-body"></div>
+      <div class="form-actions">
+        <a id="mediaDownloadLink" class="btn btn-primary" download>تحميل المرفق</a>
+        <button type="button" class="btn btn-secondary" data-close-modal="mediaModal">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,2 +1,35 @@
-# pediatrie-content-studio
-Free Arabic Pediatrics Content Studio PWA — Scheduled viral topic research, post drafting, visual cards &amp; manual publishing library
+# استوديو طب الأطفال | Pediatrie Content Studio (PWA)
+
+تطبيق ويب متقدم (**PWA**) مجاني 100% يعمل على الهاتف ومصمم لطبيب الأطفال من أجل:
+- **جدولة مهام البحث والمحتوى مسبقاً** عبر **GitHub Actions** مجاناً.
+- **رصد ترندات ومواضيع طب الأطفال** من مصادر طبية عامة (RSS).
+- **تجهيز المنشورات + بطاقات بصرية عربية احترافية (PNG 1080×1350) + ريلز قصير بالصوت (MP4 9:16)** تلقائياً.
+- **مكتبة موحدة** تجد فيها كل منشور مع مرفقاته الجاهزة لنسخ النص وتحميل الصورة/الفيديو والنشر اليدوي.
+- **بدون استخدام أي حصة من مشاريع Firebase!**
+
+## الروابط الرئيسية
+- **التطبيق (GitHub Pages):** `https://samou25.github.io/pediatrie-content-studio/`
+- **مجلد المرفقات على Google Drive:** https://drive.google.com/drive/folders/1A6EccOlCJSJkLVbmjzIWJ3OSaxqSVEas
+- **تشغيل المهام ومتابعتها (Actions):** https://github.com/samou25/pediatrie-content-studio/actions
+
+## تثبيت التطبيق على الهاتف (PWA)
+1. افتح رابط **GitHub Pages** أعلاه من متصفح **Chrome** (أندرويد) أو **Safari** (آيفون).
+2. اختر **إضافة إلى الشاشة الرئيسية (Add to Home Screen)**.
+3. سيظهر كأنه تطبيق هاتف مستقل بشعاره وأيقونته وواجهة عربية RTL.
+
+## تفعيل صياغة أذكى عبر الذكاء الاصطناعي المجاني (اختياري)
+بدون أي مفتاح API، تعمل الجدولة تلقائياً وتولّد بطاقات عربية احترافية. ولصياغة مخصصة بالذكاء الاصطناعي يومياً مجاناً:
+1. افتح المستودع على GitHub → `Settings` → `Secrets and variables` → `Actions`.
+2. أضف أحد المفاتيح المجانية التالية:
+   - `GEMINI_API_KEY` (من Google AI Studio)
+   - `GROQ_API_KEY` (من Groq Cloud)
+
+## تعديل الجدول الزمني للمهام
+عدّل وقت التشغيل في ملف `.github/workflows/generate_content.yml` عند السطر:
+```yaml
+schedule:
+  - cron: "0 8 * * *" # يومياً الساعة 09:00 بتوقيت الجزائر
+```
+ويمكنك أيضاً تشغيل المهمة في أي وقت عبر زر **Run workflow** في تبويب `Actions` أو من داخل التطبيق.
+
+> **تنبيه طبي:** صُمم التطبيق ليكون مساعداً تحريرياً لتوفير الوقت، وتبقى المراجعة الطبية النهائية والنشر اليدوي مسؤولية الطبيب.
